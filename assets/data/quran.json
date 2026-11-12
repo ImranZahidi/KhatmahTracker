@@ -1,0 +1,6 @@
+{
+  "url": "https://api.alquran.cloud/v1/quran",
+  "headers": {
+    "Accept-Encoding": ""
+  }
+}
