@@ -1,607 +1,122 @@
 import 'package:flutter/material.dart';
 
-
 void main() {
-  runApp(const KhatmahTrackerApp());
+  runApp(const MyApp());
 }
 
-class KhatmahTrackerApp extends StatelessWidget {
-  const KhatmahTrackerApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
+  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Khatmah Tracker',
+      title: 'Flutter Demo',
       theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF176B4D),
-        ),
-        scaffoldBackgroundColor: const Color(0xFFF7F9F6),
+        // This is the theme of your application.
+        //
+        // TRY THIS: Try running your application with "flutter run". You'll see
+        // the application has a purple toolbar. Then, without quitting the app,
+        // try changing the seedColor in the colorScheme below to Colors.green
+        // and then invoke "hot reload" (save your changes or press the "hot
+        // reload" button in a Flutter-supported IDE, or press "r" if you used
+        // the command line to start the app).
+        //
+        // Notice that the counter didn't reset back to zero; the application
+        // state is not lost during the reload. To reset the state, use hot
+        // restart instead.
+        //
+        // This works for code too, not just values: Most code changes can be
+        // tested with just a hot reload.
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const MainNavigation(),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
-// MAIN NAVIGATION
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
 
-class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+  // This widget is the home page of your application. It is stateful, meaning
+  // that it has a State object (defined below) that contains fields that affect
+  // how it looks.
+
+  // This class is the configuration for the state. It holds the values (in this
+  // case the title) provided by the parent (in this case the App widget) and
+  // used by the build method of the State. Fields in a Widget subclass are
+  // always marked "final".
+
+  final String title;
 
   @override
-  State<MainNavigation> createState() => _MainNavigationState();
+  State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
-  int selectedIndex = 0;
+class _MyHomePageState extends State<MyHomePage> {
+  int _counter = 0;
 
-  final List<Widget> pages = const [
-    HomeScreen(),
-    QuranScreen(),
-    AddReadingScreen(),
-    ProfileScreen(),
-  ];
+  void _incrementCounter() {
+    setState(() {
+      // This call to setState tells the Flutter framework that something has
+      // changed in this State, which causes it to rerun the build method below
+      // so that the display can reflect the updated values. If we changed
+      // _counter without calling setState(), then the build method would not be
+      // called again, and so nothing would appear to happen.
+      _counter++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    // This method is rerun every time setState is called, for instance as done
+    // by the _incrementCounter method above.
+    //
+    // The Flutter framework has been optimized to make rerunning build methods
+    // fast, so that you can just rebuild anything that needs updating rather
+    // than having to individually change instances of widgets.
     return Scaffold(
-      body: IndexedStack(
-        index: selectedIndex,
-        children: pages,
+      appBar: AppBar(
+        // TRY THIS: Try changing the color here to a specific color (to
+        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
+        // change color while the other colors stay the same.
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        // Here we take the value from the MyHomePage object that was created by
+        // the App.build method, and use it to set our appbar title.
+        title: Text(widget.title),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Quran',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            selectedIcon: Icon(Icons.add_circle),
-            label: 'Add',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+      body: Center(
+        // Center is a layout widget. It takes a single child and positions it
+        // in the middle of the parent.
+        child: Column(
+          // Column is also a layout widget. It takes a list of children and
+          // arranges them vertically. By default, it sizes itself to fit its
+          // children horizontally, and tries to be as tall as its parent.
+          //
+          // Column has various properties to control how it sizes itself and
+          // how it positions its children. Here we use mainAxisAlignment to
+          // center the children vertically; the main axis here is the vertical
+          // axis because Columns are vertical (the cross axis would be
+          // horizontal).
+          //
+          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
+          // action in the IDE, or press "p" in the console), to see the
+          // wireframe for each widget.
+          mainAxisAlignment: .center,
+          children: [
+            const Text('You have pushed the button this many times:'),
+            Text(
+              '$_counter',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
       ),
     );
   }
-}
-
-// HOME SCREEN
-
-class HomeScreen extends StatelessWidget {
-const HomeScreen({super.key});
-
-@override
-Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(
-title: const Text(
-'Khatmah Tracker',
-style: TextStyle(fontWeight: FontWeight.bold),
-),
-),
-body: ListView(
-padding: const EdgeInsets.all(20),
-children: [
-const Text(
-'Assalamu Alaikum!',
-style: TextStyle(
-fontSize: 26,
-fontWeight: FontWeight.bold,
-),
-),
-
-const SizedBox(height: 5),
-
-const Text(
-'Keep your Quran reading journey consistent.',
-style: TextStyle(color: Colors.grey),
-),
-
-const SizedBox(height: 25),
-
-// KHATMAH PROGRESS
-
-Container(
-padding: const EdgeInsets.all(22),
-decoration: BoxDecoration(
-color: const Color(0xFF176B4D),
-borderRadius: BorderRadius.circular(20),
-),
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-const Text(
-'MY KHATMAH PROGRESS',
-style: TextStyle(
-color: Colors.white70,
-letterSpacing: 1.2,
-),
-),
-
-const SizedBox(height: 15),
-
-const Text(
-'0 / 30 Juz',
-style: TextStyle(
-color: Colors.white,
-fontSize: 35,
-fontWeight: FontWeight.bold,
-),
-),
-
-const SizedBox(height: 15),
-
-const LinearProgressIndicator(
-value: 0,
-minHeight: 9,
-backgroundColor: Colors.white30,
-valueColor: AlwaysStoppedAnimation<Color>(
-Colors.white,
-),
-),
-
-const SizedBox(height: 10),
-
-const Text(
-'0% completed',
-style: TextStyle(color: Colors.white),
-),
-],
-),
-),
-
-const SizedBox(height: 25),
-
-const Text(
-'Reading Statistics',
-style: TextStyle(
-fontSize: 19,
-fontWeight: FontWeight.bold,
-),
-),
-
-const SizedBox(height: 15),
-
-Row(
-children: [
-Expanded(
-child: _buildStatCard(
-'0',
-'Completed Juz',
-Icons.menu_book,
-),
-),
-const SizedBox(width: 12),
-Expanded(
-child: _buildStatCard(
-'0',
-'Completed Surahs',
-Icons.bookmark,
-),
-),
-],
-),
-
-const SizedBox(height: 25),
-
-const Text(
-'Continue Reading',
-style: TextStyle(
-fontSize: 19,
-fontWeight: FontWeight.bold,
-),
-),
-
-const SizedBox(height: 10),
-
-const Card(
-child: ListTile(
-leading: Icon(
-Icons.menu_book,
-color: Color(0xFF176B4D),
-),
-title: Text('No reading activity yet'),
-subtitle: Text('Start your Quran journey today.'),
-),
-),
-],
-),
-);
-}
-
-Widget _buildStatCard(
-String number,
-String label,
-IconData icon,
-) {
-return Container(
-padding: const EdgeInsets.all(18),
-decoration: BoxDecoration(
-color: Colors.white,
-borderRadius: BorderRadius.circular(15),
-),
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-Icon(icon, color: const Color(0xFF176B4D)),
-const SizedBox(height: 12),
-Text(
-number,
-style: const TextStyle(
-fontSize: 26,
-fontWeight: FontWeight.bold,
-),
-),
-Text(label),
-],
-),
-);
-}
-}
-
-// QURAN SCREEN
-
-class QuranScreen extends StatelessWidget {
-const QuranScreen({super.key});
-
-static const List<Map<String, dynamic>> surahs = [
-{
-'number': 1,
-'name': 'Al-Fatihah',
-'arabic': 'الفاتحة',
-'verses': 7,
-},
-{
-'number': 2,
-'name': 'Al-Baqarah',
-'arabic': 'البقرة',
-'verses': 286,
-},
-{
-'number': 3,
-'name': 'Ali Imran',
-'arabic': 'آل عمران',
-'verses': 200,
-},
-{
-'number': 4,
-'name': 'An-Nisa',
-'arabic': 'النساء',
-'verses': 176,
-},
-{
-'number': 5,
-'name': 'Al-Maidah',
-'arabic': 'المائدة',
-'verses': 120,
-},
-];
-
-@override
-Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(
-title: const Text('Quran Library'),
-),
-body: ListView.builder(
-padding: const EdgeInsets.all(12),
-itemCount: surahs.length,
-itemBuilder: (context, index) {
-final surah = surahs[index];
-
-return Card(
-color: Colors.white,
-child: ListTile(
-leading: CircleAvatar(
-backgroundColor: const Color(0xFFE3F2EA),
-child: Text('${surah['number']}'),
-),
-title: Text(
-surah['name'],
-style: const TextStyle(
-fontWeight: FontWeight.bold,
-),
-),
-subtitle: Text('${surah['verses']} verses'),
-trailing: Text(
-surah['arabic'],
-style: const TextStyle(fontSize: 23),
-),
-onTap: () {
-Navigator.push(
-context,
-MaterialPageRoute(
-builder: (context) => SurahDetailScreen(
-surah: surah,
-),
-),
-);
-},
-),
-);
-},
-),
-);
-}
-}
-
-// SURAH DETAIL SCREEN
-
-class SurahDetailScreen extends StatelessWidget {
-final Map<String, dynamic> surah;
-
-const SurahDetailScreen({
-super.key,
-required this.surah,
-});
-
-@override
-Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(
-title: Text(surah['name']),
-),
-body: Center(
-child: Column(
-mainAxisAlignment: MainAxisAlignment.center,
-children: [
-Text(
-surah['arabic'],
-style: const TextStyle(fontSize: 40),
-),
-const SizedBox(height: 15),
-Text(
-'${surah['verses']} verses',
-style: const TextStyle(fontSize: 18),
-),
-const SizedBox(height: 20),
-const Text(
-'Quran verses will be loaded here.',
-),
-],
-),
-),
-);
-}
-}
-
-// ADD READING SCREEN
-
-class AddReadingScreen extends StatefulWidget {
-const AddReadingScreen({super.key});
-
-@override
-State<AddReadingScreen> createState() =>
-_AddReadingScreenState();
-}
-
-class _AddReadingScreenState extends State<AddReadingScreen> {
-final formKey = GlobalKey<FormState>();
-
-String? selectedSurah;
-String selectedStatus = 'Currently Reading';
-
-final juzController = TextEditingController();
-
-final List<String> surahNames = [
-'Al-Fatihah',
-'Al-Baqarah',
-'Ali Imran',
-'An-Nisa',
-'Al-Maidah',
-];
-
-@override
-void dispose() {
-juzController.dispose();
-super.dispose();
-}
-
-void saveReading() {
-if (formKey.currentState!.validate()) {
-ScaffoldMessenger.of(context).showSnackBar(
-const SnackBar(
-content: Text('Reading information validated!'),
-),
-);
-}
-}
-
-@override
-Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(
-title: const Text('Add Reading'),
-),
-body: SingleChildScrollView(
-padding: const EdgeInsets.all(20),
-child: Form(
-key: formKey,
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-const Text(
-'Record Your Reading',
-style: TextStyle(
-fontSize: 22,
-fontWeight: FontWeight.bold,
-),
-),
-
-const SizedBox(height: 20),
-
-const Text('Select Surah'),
-
-const SizedBox(height: 8),
-
-DropdownButtonFormField<String>(
-decoration: const InputDecoration(
-border: OutlineInputBorder(),
-),
-hint: const Text('Choose a Surah'),
-items: surahNames.map((surah) {
-return DropdownMenuItem(
-value: surah,
-child: Text(surah),
-);
-}).toList(),
-onChanged: (value) {
-setState(() {
-selectedSurah = value;
-});
-},
-validator: (value) {
-if (value == null) {
-return 'Please select a Surah';
-}
-return null;
-},
-),
-
-const SizedBox(height: 20),
-
-const Text('Juz Number'),
-
-const SizedBox(height: 8),
-
-TextFormField(
-controller: juzController,
-keyboardType: TextInputType.number,
-decoration: const InputDecoration(
-hintText: 'Enter Juz (1–30)',
-border: OutlineInputBorder(),
-),
-validator: (value) {
-final juz = int.tryParse(value ?? '');
-
-if (juz == null || juz < 1 || juz > 30) {
-return 'Enter a valid Juz number';
-}
-
-return null;
-},
-),
-
-const SizedBox(height: 20),
-
-const Text('Reading Status'),
-
-const SizedBox(height: 8),
-
-DropdownButtonFormField<String>(
-initialValue: selectedStatus,
-decoration: const InputDecoration(
-border: OutlineInputBorder(),
-),
-items: const [
-DropdownMenuItem(
-value: 'Not Started',
-child: Text('Not Started'),
-),
-DropdownMenuItem(
-value: 'Currently Reading',
-child: Text('Currently Reading'),
-),
-DropdownMenuItem(
-value: 'Completed',
-child: Text('Completed'),
-),
-],
-onChanged: (value) {
-if (value != null) {
-setState(() {
-selectedStatus = value;
-});
-}
-},
-),
-
-const SizedBox(height: 25),
-
-SizedBox(
-width: double.infinity,
-height: 50,
-child: ElevatedButton(
-onPressed: saveReading,
-style: ElevatedButton.styleFrom(
-backgroundColor: const Color(0xFF176B4D),
-foregroundColor: Colors.white,
-),
-child: const Text('Save Reading'),
-),
-),
-],
-),
-),
-),
-);
-}
-}
-
-// PROFILE SCREEN
-
-class ProfileScreen extends StatelessWidget {
-const ProfileScreen({super.key});
-
-@override
-Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(
-title: const Text('About Khatmah Tracker'),
-),
-body: const Center(
-child: Padding(
-padding: EdgeInsets.all(25),
-child: Column(
-mainAxisAlignment: MainAxisAlignment.center,
-children: [
-Icon(
-Icons.menu_book,
-size: 80,
-color: Color(0xFF176B4D),
-),
-SizedBox(height: 20),
-Text(
-'Khatmah Tracker',
-style: TextStyle(
-fontSize: 25,
-fontWeight: FontWeight.bold,
-),
-),
-SizedBox(height: 10),
-Text(
-'A personal Quran reading and '
-'Khatmah progress management application.',
-textAlign: TextAlign.center,
-),
-SizedBox(height: 25),
-Text('Developed using Flutter and Dart'),
-SizedBox(height: 10),
-Text('Version 1.0.0'),
-],
-),
-),
-),
-);
-}
 }
