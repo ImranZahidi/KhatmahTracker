@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'screens/list_screen.dart';
+import 'package:khatmah_tracker/shell_screen.dart';
 import 'theme/app_theme.dart';
 
 class KhatmahApp extends StatelessWidget {
@@ -10,10 +10,10 @@ class KhatmahApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Khatmah Tracker',
-      debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false,        // Remove debug banner in the top right
       theme: AppTheme.lightTheme,
 
-      home: const ListScreen(),
+      home: const ShellScreen(),                // When initially loading the app, load the shell screen first(home screen)
     );
   }
 }
