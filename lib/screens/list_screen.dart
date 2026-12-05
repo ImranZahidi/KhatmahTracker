@@ -5,6 +5,7 @@ import '../models/khatmah_entry.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/surah_card.dart';
 import 'surah_details_screen.dart';
+import 'add_edit_screen.dart';
 
 class ListScreen extends StatefulWidget {
   const ListScreen({super.key});
@@ -51,10 +52,15 @@ class _ListScreenState extends State<ListScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            tooltip: 'Add reading',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Add form — coming soon')),
-            ),
+            onPressed: () async {
+              final newEntry = await Navigator.push<KhatmahEntry>(
+                context,
+                MaterialPageRoute(builder: (_) => const AddEditScreen()),
+              );
+              if (newEntry != null) {
+                setState(() => _surahs.add(newEntry));
+              }
+            },
           ),
           IconButton(
             icon: const Icon(Icons.info_outline),
