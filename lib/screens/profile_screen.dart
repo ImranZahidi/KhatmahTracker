@@ -37,18 +37,17 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
               ),
               const SizedBox(height: 24),
 
-              //Progress bar here
-              ProgressHeader(count: count),
+              ProgressHeader(count: count),         // Show the reusable ProgressHeader widget (made by Ilham), passing in the number of completed juz'
 
-              const Card(child: ListTile(
+              const Card(child: ListTile(           // Card is a white box with rounded corners and a soft shadow, and ListTiles is a ready-made row layout (leading, title, subtitle, trailing)
                 title: Text("About this app", style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text("Track your Quran reading and your progress to 30 juz'"),
               )),
               const SizedBox(height: 16),
               const Card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+                child: Column(                                          // Column arranges the three steps vertically inside the card
+                  crossAxisAlignment: CrossAxisAlignment.stretch,       // Stretch each step to fill the full width of the card
+                  children: [                                           // since there will be many steps (many widgets), children is used instead of child
                     ListTile(
                       leading: CircleAvatar(
                         radius: 12,
@@ -74,7 +73,6 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
                 ),
               ),
               SizedBox(height: 16),
-              
               const Card(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,28 +85,28 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
                         child: Text(":)", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Imran Zahidi"),
-                      subtitle: Text("2318165 · Library, search & filters"),
+                      subtitle: Text("2318165\nCreated Library, search & filters"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
                         child: Text(":)", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Ilham"),
-                      subtitle: Text("2316961 · Surah Details & SurahCard"),
+                      subtitle: Text("2316961\nCreated Surah Details & Surah Card"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
                         child: Text(":)", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Aiman"),
-                      subtitle: Text("2312215 · Add/Edit, CRUD & storage"),
+                      subtitle: Text("2312215\nCreated Add/Edit, CRUD & storage"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
                         child: Text(":)", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Ikhwan bin Mat Suhairi"),
-                      subtitle: Text("2317327 · Profile, integration & README"),
+                      subtitle: Text("2317327\nCreated Profile, integration & README"),
                     ),
                   ],
                 ),
