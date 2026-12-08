@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';                          // Import the F
 import 'package:khatmah_tracker/widgets/progress_header.dart';   // Import the ProgressHeader widget from the widgets directory, which is a custom widget that displays the user's progress towards completing 30 juz'.
 
 class ProfileScreen extends StatelessWidget {   // shows info only, nothing changes → Stateless
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.completedJuz = 0});   // Receives the number of completed juz' from the shell. Defaults to 0 if nothing is passed in
+  final int completedJuz;                                    // The progress number this screen shows. final = it is only displayed, never changed here (that is why the screen stays Stateless)
 
   @override
   Widget build(BuildContext context) {                                              // This line defines the build method, which is called whenever the widget needs to be rendered. It takes a BuildContext parameter, which provides information about the location of this widget in the widget tree                  
-    const count = 5;                                                                    // Milestone 1: dummy number. Later: the real count of completed juz'
     return Scaffold(                                                                    // Scaffold widget provide a basic visual structure for the screen, including an AppBar and a body, and other UI components
       appBar: AppBar(                                                                   // AppBar widget is the top bar of the profile screen
         title: const Text('Profile'),                                                   // This is the title of the AppBar, which is a Text widget that displays the string
@@ -37,7 +37,7 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
               ),
               const SizedBox(height: 24),
 
-              ProgressHeader(count: count),         // Show the reusable ProgressHeader widget (made by Ilham), passing in the number of completed juz'
+              ProgressHeader(count: completedJuz),         // Show the reusable ProgressHeader widget (made by Ilham) with the real number from the shell,, passing in the number of completed juz'
 
               const Card(child: ListTile(           // Card is a white box with rounded corners and a soft shadow, and ListTiles is a ready-made row layout (leading, title, subtitle, trailing)
                 title: Text("About this app", style: TextStyle(fontWeight: FontWeight.bold)),
