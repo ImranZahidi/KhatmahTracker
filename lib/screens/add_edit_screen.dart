@@ -98,13 +98,43 @@ class _AddEditScreenState extends State<AddEditScreen> {
     return '$day / $month / ${date.year}';
   }
 
+  void _showValidationError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   void _handleSave() {
-    if (!_formKey.currentState!.validate() || _selectedSurahNumber == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a Surah before saving.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+    if (!_formKey.currentState!.validate()) return;
+
+    // Rule 1: Mandatory Surah selection
+    if (_selectedSurahNumber == null) {
+      _showValidationError('Please select a Surah before saving.');
+      return;
+    }
+
+    // Rule 2: Completion date required when Completed & no future dates
+    if (_selectedStatus == 'Completed' && _completionDate == null) {
+      _showValidationError('Please select a completion date for a Completed Surah.');
+      return;
+    }
+    if (_completionDate != null) {
+      final today = DateTime.now();
+      final endOfToday = DateTime(today.year, today.month, today.day, 23, 59, 59);
+      if (_completionDate!.isAfter(endOfToday)) {
+        _showValidationError('Completion date cannot be in the future.');
+        return;
+      }
+    }
+
+    // Rule 3: Cannot mark a Juz' completed while status is Not Started
+    if (_selectedStatus == 'Not Started' && _selectedJuz > 0) {
+      _showValidationError(
+        'Change status to In Progress or Completed before selecting a Juz\'.',
       );
       return;
     }
