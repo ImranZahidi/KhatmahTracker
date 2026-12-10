@@ -42,8 +42,7 @@ class _ShellScreenState extends State<ShellScreen> {      // The State class: ho
       body: IndexedStack(                         // holds all 3 screens, shows ONE
         index: _tab,                              // show the screen at this position
         children: [
-          const ListScreen(),                     // tab 0
-          // ListScreen(entries: _entries, onChanged: _save),             // TODO (Ilham): replace the line above when ListScreen accepts the list and a callback. Then it shows the shell's list and reports every change back through _save
+          ListScreen(entries: _entries, onChanged: _save),                // Tab 0: Surah List. Shows the shell's list and reports every change back through _save
           ProfileScreen(completedJuz: completedJuz),                      // Tab 1: Profile, given the real progress number from the shell
         ],
       ),
@@ -59,4 +58,4 @@ class _ShellScreenState extends State<ShellScreen> {      // The State class: ho
       ),
     );
   }
-}
+}

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/sample_surahs.dart';
 import '../models/khatmah_entry.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/surah_card.dart';
@@ -8,29 +7,79 @@ import 'surah_details_screen.dart';
 import 'add_edit_screen.dart';
 
 class ListScreen extends StatefulWidget {
-  const ListScreen({super.key});
+  const ListScreen({
+    super.key,
+    required this.entries,
+    required this.onChanged,
+  });
+
+  final List<KhatmahEntry> entries; // the ONE list, owned by the Shell
+  final void Function(List<KhatmahEntry> newList) onChanged; // tell the Shell
 
   @override
   State<ListScreen> createState() => _ListScreenState();
 }
 
 class _ListScreenState extends State<ListScreen> {
-  late List<KhatmahEntry> _surahs;
   String _search = ''; // what the user typed in the search box
   String _status = 'All'; // which chip is selected
   static const _statuses = ['All', 'Completed', 'In Progress', 'Not Started'];
 
-  @override
-  void initState() {
-    super.initState();
-    _surahs = List.of(sampleSurahs); // our own copy, safe to change
+  // ADD: open the empty form, add what comes back
+  Future<void> _add() async {
+    final newEntry = await Navigator.push<KhatmahEntry>(
+      context,
+      MaterialPageRoute(builder: (_) => const AddEditScreen()),
+    );
+    if (newEntry == null) return; // user pressed back
+
+    final newList = List.of(widget.entries);
+    newList.add(newEntry);
+    widget.onChanged(newList);
+  }
+
+  // DELETE: remove this entry, then close the details page
+  void _delete(KhatmahEntry surah) {
+    final newList = widget.entries.where((e) => e.id != surah.id).toList();
+    widget.onChanged(newList);
+    Navigator.pop(context); // back to the list
+  }
+
+  // EDIT: open the form filled in, swap the old entry for the new one
+  Future<void> _edit(KhatmahEntry surah) async {
+    final updated = await Navigator.push<KhatmahEntry>(
+      context,
+      MaterialPageRoute(builder: (_) => AddEditScreen(existingEntry: surah)),
+    );
+    if (updated == null) return; // user pressed back
+
+    final newList = widget.entries
+        .map((e) => e.id == updated.id ? updated : e)
+        .toList();
+    widget.onChanged(newList);
+
+    if (!mounted) return;
+    Navigator.pop(context); // close the old details page, back to the list
+  }
+
+  void _openDetails(KhatmahEntry surah) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SurahDetailsScreen(
+          surah: surah,
+          onDelete: () => _delete(surah),
+          onEdit: () => _edit(surah),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     // count each juz' only once, even if two surahs list the same juz'
     final List<int> doneJuz = [];
-    for (final s in _surahs) {
+    for (final s in widget.entries) {
       for (final j in s.completedJuzNumbers) {
         if (!doneJuz.contains(j)) {
           doneJuz.add(j);
@@ -39,7 +88,7 @@ class _ListScreenState extends State<ListScreen> {
     }
 
     // keep only the surahs that match the chip AND the search text
-    final shown = _surahs
+    final shown = widget.entries
         .where((s) => _status == 'All' || s.status == _status)
         .where((s) =>
             s.surahName.toLowerCase().contains(_search.toLowerCase()) ||
@@ -52,22 +101,8 @@ class _ListScreenState extends State<ListScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            onPressed: () async {
-              final newEntry = await Navigator.push<KhatmahEntry>(
-                context,
-                MaterialPageRoute(builder: (_) => const AddEditScreen()),
-              );
-              if (newEntry != null) {
-                setState(() => _surahs.add(newEntry));
-              }
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            tooltip: 'About',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('About — coming soon')),
-            ),
+            tooltip: 'Add reading',
+            onPressed: _add,
           ),
         ],
       ),
@@ -110,12 +145,7 @@ class _ListScreenState extends State<ListScreen> {
                       final surah = shown[index];
                       return SurahCard(
                         surah: surah,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SurahDetailsScreen(surah: surah),
-                          ),
-                        ),
+                        onTap: () => _openDetails(surah),
                       );
                     },
                   ),
