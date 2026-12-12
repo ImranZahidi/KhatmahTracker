@@ -58,3 +58,4 @@ class _ShellScreenState extends State<ShellScreen> {      // The State class: ho
     );
   }
 }
+//TODO (Ikhwan): Edit the README.md to include the new features of the app, including the new profile screen and the dark mode toggle.
