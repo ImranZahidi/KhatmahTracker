@@ -1,104 +1,147 @@
+
 import 'package:flutter/material.dart';
+
 import '../models/khatmah_entry.dart';
 import '../theme/app_colors.dart';
 
 class AddEditScreen extends StatefulWidget {
-  final KhatmahEntry? existingEntry;
-
   const AddEditScreen({
     super.key,
     this.existingEntry,
+    this.existingEntries = const [],
   });
+
+  // Record being edited (null when adding)
+  final KhatmahEntry? existingEntry;
+
+  // Existing records used for duplicate validation
+  final List<KhatmahEntry> existingEntries;
 
   @override
   State<AddEditScreen> createState() => _AddEditScreenState();
 }
 
 class _AddEditScreenState extends State<AddEditScreen> {
+
   final _formKey = GlobalKey<FormState>();
-  final _notesController = TextEditingController();
-  late final FixedExtentScrollController _juzScrollController;
 
-  static const List<String> _allSurahs = [
-    'Al-Fatihah', 'Al-Baqarah', 'Ali Imran', 'An-Nisa', 'Al-Maidah', 'Al-Anam',
-    'Al-Araf', 'Al-Anfal', 'At-Tawbah', 'Yunus', 'Hud', 'Yusuf', 'Ar-Rad',
-    'Ibrahim', 'Al-Hijr', 'An-Nahl', 'Al-Isra', 'Al-Kahf', 'Maryam', 'Ta-Ha',
-    'Al-Anbiya', 'Al-Hajj', 'Al-Muminun', 'An-Nur', 'Al-Furqan', 'Ash-Shuara',
-    'An-Naml', 'Al-Qasas', 'Al-Ankabut', 'Ar-Rum', 'Luqman', 'As-Sajdah',
-    'Al-Ahzab', 'Saba', 'Fatir', 'Ya-Sin', 'As-Saffat', 'Sad', 'Az-Zumar',
-    'Ghafir', 'Fussilat', 'Ash-Shura', 'Az-Zukhruf', 'Ad-Dukhan', 'Al-Jathiyah',
-    'Al-Ahqaf', 'Muhammad', 'Al-Fath', 'Al-Hujurat', 'Qaf', 'Adh-Dhariyat',
-    'At-Tur', 'An-Najm', 'Al-Qamar', 'Ar-Rahman', 'Al-Waqiah', 'Al-Hadid',
-    'Al-Mujadila', 'Al-Hashr', 'Al-Mumtahanah', 'As-Saff', 'Al-Jumuah',
-    'Al-Munafiqun', 'At-Taghabun', 'At-Talaq', 'At-Tahrim', 'Al-Mulk',
-    'Al-Qalam', 'Al-Haqqah', 'Al-Maarij', 'Nuh', 'Al-Jinn', 'Al-Muzzammil',
-    'Al-Muddaththir', 'Al-Qiyamah', 'Al-Insan', 'Al-Mursalat', 'An-Naba',
-    'An-Naziat', 'Abasa', 'At-Takwir', 'Al-Infitar', 'Al-Mutaffifin',
-    'Al-Inshiqaq', 'Al-Buruj', 'At-Tariq', 'Al-Ala', 'Al-Ghashiyah', 'Al-Fajr',
-    'Al-Balad', 'Ash-Shams', 'Al-Layl', 'Ad-Duhaa', 'Ash-Sharh', 'At-Tin',
-    'Al-Alaq', 'Al-Qadr', 'Al-Bayyinah', 'Az-Zalzalah', 'Al-Adiyat',
-    'Al-Qariah', 'At-Takathur', 'Al-Asr', 'Al-Humazah', 'Al-Fil', 'Quraysh',
-    'Al-Maun', 'Al-Kawthar', 'Al-Kafirun', 'An-Nasr', 'Al-Masad', 'Al-Ikhlas',
-    'Al-Falaq', 'An-Nas',
-  ];
+  late final TextEditingController _juzController;
+  late final TextEditingController _surahController;
+  late final TextEditingController _notesController;
 
-  static const List<String> _statuses = [
-    'Not Started',
-    'In Progress',
-    'Completed',
-  ];
-
-  int? _selectedSurahNumber;
-  String _selectedStatus = 'Not Started';
   DateTime? _completionDate;
-  int _selectedJuz = 0;
+
+  String? _selectedMode;
 
   bool get _isEditing => widget.existingEntry != null;
+
+  static const List<String> _readingModes = [
+    'Tilawah',
+    'Hifz',
+  ];
 
   @override
   void initState() {
     super.initState();
-    final entry = widget.existingEntry;
-    if (entry != null) {
-      _selectedSurahNumber = entry.surahNumber;
-      _selectedStatus = entry.status;
-      _completionDate = entry.completionDate;
-      _notesController.text = entry.notes;
-      _selectedJuz = entry.completedJuzNumbers.isNotEmpty
-          ? entry.completedJuzNumbers.first
-          : 0;
-    }
-    _juzScrollController = FixedExtentScrollController(initialItem: _selectedJuz);
+
+    final existing = widget.existingEntry;
+
+    // Load existing values when editing
+    _juzController = TextEditingController(
+      text: existing?.juz.toString() ?? '',
+    );
+
+    _surahController = TextEditingController(
+      text: existing?.surah ?? '',
+    );
+
+    _notesController = TextEditingController(
+      text: existing?.note ?? '',
+    );
+
+    _completionDate = existing == null
+        ? null
+        : DateTime.tryParse(existing.completedOn);
+
+    final existingMode = existing?.mode;
+
+    _selectedMode = _readingModes.contains(existingMode)
+        ? existingMode
+        : 'Tilawah';
   }
 
   @override
   void dispose() {
+    _juzController.dispose();
+    _surahController.dispose();
     _notesController.dispose();
-    _juzScrollController.dispose();
+
     super.dispose();
   }
 
+  // DATE PICKER
   Future<void> _pickDate() async {
+
     final now = DateTime.now();
+
+    final today = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    final currentDate = _completionDate;
+
+    final initialDate = currentDate != null &&
+            !currentDate.isAfter(today)
+        ? currentDate
+        : today;
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: _completionDate ?? now,
+      initialDate: initialDate,
       firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 1),
+      lastDate: today,
     );
+
+    if (!mounted) return;
+
     if (picked != null) {
-      setState(() => _completionDate = picked);
+      setState(() {
+        _completionDate = picked;
+      });
     }
   }
 
+  // FORMAT DATE FOR DISPLAY
   String _formatDate(DateTime? date) {
-    if (date == null) return 'DD / MM / YYYY';
+
+    if (date == null) {
+      return 'Select completion date';
+    }
+
     final day = date.day.toString().padLeft(2, '0');
+
     final month = date.month.toString().padLeft(2, '0');
+
     return '$day / $month / ${date.year}';
   }
 
-  void _showValidationError(String message) {
+  // FORMAT DATE FOR STORAGE
+  String _toStorageDate(DateTime date) {
+
+    final year = date.year.toString().padLeft(4, '0');
+
+    final month = date.month.toString().padLeft(2, '0');
+
+    final day = date.day.toString().padLeft(2, '0');
+
+    return '$year-$month-$day';
+  }
+
+  // SHOW VALIDATION MESSAGE
+  void _showError(String message) {
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -108,148 +151,150 @@ class _AddEditScreenState extends State<AddEditScreen> {
     );
   }
 
+  // SAVE RECORD
   void _handleSave() {
-    if (!_formKey.currentState!.validate()) return;
 
-    // Rule 1: Mandatory Surah selection
-    if (_selectedSurahNumber == null) {
-      _showValidationError('Please select a Surah before saving.');
+    // Check all form validators
+    if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    // Rule 2: Completion date required when Completed & no future dates
-    if (_selectedStatus == 'Completed' && _completionDate == null) {
-      _showValidationError('Please select a completion date for a Completed Surah.');
-      return;
-    }
-    if (_completionDate != null) {
-      final today = DateTime.now();
-      final endOfToday = DateTime(today.year, today.month, today.day, 23, 59, 59);
-      if (_completionDate!.isAfter(endOfToday)) {
-        _showValidationError('Completion date cannot be in the future.');
-        return;
-      }
-    }
-
-    // Rule 3: Cannot mark a Juz' completed while status is Not Started
-    if (_selectedStatus == 'Not Started' && _selectedJuz > 0) {
-      _showValidationError(
-        'Change status to In Progress or Completed before selecting a Juz\'.',
-      );
+    // Completion date is compulsory
+    if (_completionDate == null) {
+      _showError('Please select a completion date.');
       return;
     }
 
+    final juzNumber = int.tryParse(
+      _juzController.text.trim(),
+    );
+
+    if (juzNumber == null) {
+      _showError('Please enter a valid Juz number.');
+      return;
+    }
+
+    // Create the Juz record
     final entry = KhatmahEntry(
       id: _isEditing
           ? widget.existingEntry!.id
-          : DateTime.now().millisecondsSinceEpoch.toString(),
-      surahName: _allSurahs[_selectedSurahNumber! - 1],
-      surahNumber: _selectedSurahNumber!,
-      status: _selectedStatus,
-      completionDate: _completionDate,
-      notes: _notesController.text.trim(),
-      completedJuzNumbers: _selectedJuz > 0 ? [_selectedJuz] : [],
+          : DateTime.now().microsecondsSinceEpoch.toString(),
+
+      type: KhatmahEntryType.juz,
+
+      juz: juzNumber,
+
+      surah: _surahController.text.trim(),
+
+      completedOn: _toStorageDate(_completionDate!),
+
+      mode: _selectedMode!,
+
+      note: _notesController.text.trim(),
     );
 
+    // Return the record to ListScreen
     Navigator.pop(context, entry);
   }
 
+  // CARD DESIGN
   BoxDecoration _cardDecoration() {
+
     return BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: AppColors.border),
+      border: Border.all(
+        color: AppColors.border,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
-      // Inherits AppTheme.lightTheme AppBar & Scaffold styling to match ListScreen & SurahDetailsScreen
+
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Record' : 'Add / Edit Record'),
+        title: Text(
+          _isEditing
+              ? 'Edit Juz Record'
+              : 'Add Juz Record',
+        ),
       ),
+
       body: SafeArea(
         child: Form(
           key: _formKey,
+
           child: ListView(
             padding: const EdgeInsets.all(20),
+
             children: [
-              // 1. SURAH NAME CARD
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: _cardDecoration(),
-                child: Row(
-                  children: [
-                    const Text(
-                      'Surah Name:',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.text,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButtonFormField<int>(
-                        value: _selectedSurahNumber,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          hintText: 'Select Surah',
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        items: List.generate(_allSurahs.length, (index) {
-                          final number = index + 1;
-                          return DropdownMenuItem<int>(
-                            value: number,
-                            child: Text(
-                              '$number. ${_allSurahs[index]}',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          );
-                        }),
-                        onChanged: (value) {
-                          setState(() => _selectedSurahNumber = value);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
-              const SizedBox(height: 16),
-
+              // 1. JUZ NUMBER
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: _cardDecoration(),
+
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+
                   children: [
-                    const Text(
-                      'Reading Status',
+
+                    Text(
+                      'Juz Number',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.text,
                       ),
                     ),
+
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: _statuses.map((status) {
-                        return FilterChip(
-                          label: Text(status),
-                          selected: _selectedStatus == status,
-                          onSelected: (_) {
-                            setState(() => _selectedStatus = status);
-                          },
+
+                    TextFormField(
+                      controller: _juzController,
+
+                      keyboardType: TextInputType.number,
+
+                      decoration: const InputDecoration(
+                        hintText: 'Enter Juz number (1–30)',
+                        prefixIcon: Icon(
+                          Icons.bookmark_outline_rounded,
+                        ),
+                      ),
+
+                      validator: (value) {
+
+                        // Validation Rule 1:
+                        // Juz must be a valid number
+                        final juz = int.tryParse(
+                          value?.trim() ?? '',
                         );
-                      }).toList(),
+
+                        if (juz == null) {
+                          return 'Please enter a valid Juz number.';
+                        }
+
+                        if (juz < 1 || juz > 30) {
+                          return 'Juz number must be between 1 and 30.';
+                        }
+
+                        // Validation Rule 2:
+                        // No duplicate Juz records
+                        final duplicate = widget.existingEntries.any(
+                          (entry) =>
+                              entry.isJuzRecord &&
+                              entry.juz == juz &&
+                              entry.id != widget.existingEntry?.id,
+                        );
+
+                        if (duplicate) {
+                          return 'Juz $juz has already been recorded.';
+                        }
+
+                        return null;
+                      },
                     ),
                   ],
                 ),
@@ -257,102 +302,68 @@ class _AddEditScreenState extends State<AddEditScreen> {
 
               const SizedBox(height: 16),
 
-              // 3. COMPLETED JUZU' SCROLL PICKER
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: _cardDecoration(),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Completed Juzu':",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.text,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Scroll to select (0 - 30)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      width: 96,
-                      height: 76,
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            height: 30,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              color: AppColors.secondary.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          ListWheelScrollView.useDelegate(
-                            controller: _juzScrollController,
-                            itemExtent: 30,
-                            perspective: 0.004,
-                            diameterRatio: 1.4,
-                            physics: const FixedExtentScrollPhysics(),
-                            onSelectedItemChanged: (index) {
-                              setState(() => _selectedJuz = index);
-                            },
-                            childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: 31,
-                              builder: (context, index) {
-                                final isSelected = _selectedJuz == index;
-                                return Center(
-                                  child: Text(
-                                    index == 0
-                                        ? '-'
-                                        : index.toString().padLeft(2, '0'),
-                                    style: TextStyle(
-                                      fontSize: isSelected ? 18 : 14,
-                                      fontWeight: isSelected
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.muted,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // 4. COMPLETION DATE CARD
+              // 2. SURAH RANGE
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: _cardDecoration(),
+
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+
                   children: [
-                    const Text(
+
+                    Text(
+                      'Surah Range',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text,
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    TextFormField(
+                      controller: _surahController,
+
+                      maxLines: 2,
+
+                      decoration: const InputDecoration(
+                        hintText:
+                            'e.g. Al-Fatihah → Al-Baqarah 1–141',
+                        prefixIcon: Icon(
+                          Icons.menu_book_rounded,
+                        ),
+                        alignLabelWithHint: true,
+                      ),
+
+                      validator: (value) {
+
+                        if (value == null ||
+                            value.trim().isEmpty) {
+                          return 'Please enter the Surah range.';
+                        }
+
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // 3. COMPLETION DATE
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: _cardDecoration(),
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+
+                    Text(
                       'Completion Date',
                       style: TextStyle(
                         fontSize: 15,
@@ -360,25 +371,37 @@ class _AddEditScreenState extends State<AddEditScreen> {
                         color: AppColors.text,
                       ),
                     ),
+
                     const SizedBox(height: 10),
+
                     InkWell(
                       onTap: _pickDate,
+
                       borderRadius: BorderRadius.circular(12),
+
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
-                          vertical: 12,
+                          vertical: 14,
                         ),
+
                         decoration: BoxDecoration(
                           color: AppColors.background,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(
+                            color: AppColors.border,
+                          ),
                         ),
+
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+
                           children: [
+
                             Text(
                               _formatDate(_completionDate),
+
                               style: TextStyle(
                                 fontSize: 14,
                                 color: _completionDate == null
@@ -386,7 +409,8 @@ class _AddEditScreenState extends State<AddEditScreen> {
                                     : AppColors.text,
                               ),
                             ),
-                            const Icon(
+
+                            Icon(
                               Icons.calendar_month_rounded,
                               color: AppColors.primary,
                             ),
@@ -400,45 +424,140 @@ class _AddEditScreenState extends State<AddEditScreen> {
 
               const SizedBox(height: 16),
 
-              // 5. NOTES INPUT (Inherits InputDecorationTheme from AppTheme)
-              const Text(
-                'Notes',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.text,
+              // 4. READING MODE
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: _cardDecoration(),
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+
+                    Text(
+                      'Reading Mode',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text,
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedMode,
+
+                      decoration: const InputDecoration(
+                        hintText: 'Select reading mode',
+                        prefixIcon: Icon(
+                          Icons.auto_stories_rounded,
+                        ),
+                      ),
+
+                      items: _readingModes.map((mode) {
+
+                        return DropdownMenuItem<String>(
+                          value: mode,
+                          child: Text(mode),
+                        );
+
+                      }).toList(),
+
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedMode = value;
+                        });
+                      },
+
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Please select a reading mode.';
+                        }
+
+                        return null;
+                      },
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _notesController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  hintText: 'Add reading notes...',
+
+              const SizedBox(height: 16),
+
+              // 5. NOTES
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: _cardDecoration(),
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+
+                    Text(
+                      'Notes (Optional)',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text,
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    TextFormField(
+                      controller: _notesController,
+
+                      maxLines: 3,
+
+                      decoration: const InputDecoration(
+                        hintText: 'Add reading notes...',
+                        prefixIcon: Icon(
+                          Icons.edit_note_rounded,
+                        ),
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
               const SizedBox(height: 24),
 
-              // 6. SAVE BUTTON (Matches SurahDetailsScreen Edit button style)
+              // 6. SAVE BUTTON
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+
+                child: ElevatedButton.icon(
+
                   onPressed: _handleSave,
+
+                  icon: const Icon(
+                    Icons.save_rounded,
+                  ),
+
+                  label: Text(
+                    _isEditing
+                        ? 'Save Changes'
+                        : 'Save Record',
+                  ),
+
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: const Text(
-                    'Save Record',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                    ),
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),
               ),
+
+              const SizedBox(height: 20),
             ],
           ),
         ),

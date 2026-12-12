@@ -5,7 +5,10 @@ import 'package:khatmah_tracker/models/khatmah_entry.dart';               // The
 import 'package:khatmah_tracker/services/entry_storage.dart';             // TODO (Aiman): turn on when the storage file exists. It saves and loads the list with shared_preferences
 
 class ShellScreen extends StatefulWidget {        // Stateful: it must REMEMBER the current tab, and the one list of entries
-  const ShellScreen({super.key});                 // huh
+  const ShellScreen({super.key, required this.isDarkMode, required this.onThemeChanged});                 // huh
+
+  final bool isDarkMode;
+  final ValueChanged<bool> onThemeChanged;
 
   @override
   State<ShellScreen> createState() => _ShellScreenState();
@@ -39,7 +42,7 @@ class _ShellScreenState extends State<ShellScreen> {      // The State class: ho
         index: _tab,                              // show the screen at this position
         children: [
           ListScreen(entries: _entries, onChanged: _save),                // Tab 0: Surah List. Shows the shell's list and reports every change back through _save
-          ProfileScreen(completedJuz: completedJuz),                      // Tab 1: Profile, given the real progress number from the shell
+          ProfileScreen(completedJuz: completedJuz, entries: _entries, isDarkMode: widget.isDarkMode, onThemeChanged: widget.onThemeChanged),                      // Tab 1: Profile, given the real progress number from the shell
         ],
       ),
       bottomNavigationBar: NavigationBar(         // the bar of buttons at the bottom
@@ -47,7 +50,7 @@ class _ShellScreenState extends State<ShellScreen> {      // The State class: ho
         onDestinationSelected: (i) => setState(() => _tab = i), // tapped tab i → remember → redraw
         destinations: [
           NavigationDestination(icon: Icon(Icons.list_outlined),          // outline when NOT selected
-              selectedIcon: Icon(Icons.list), label: 'Surah List'),       // filled when selected
+              selectedIcon: Icon(Icons.list), label: 'Juz List'),       // filled when selected
           NavigationDestination(icon: Icon(Icons.person_outline),         // outline when NOT selected
               selectedIcon: Icon(Icons.person), label: 'Profile'),        // filled when selected
         ],

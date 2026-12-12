@@ -21,7 +21,7 @@ class ProgressHeader extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -33,7 +33,7 @@ class ProgressHeader extends StatelessWidget {
                 Expanded(
                   child: Text(
                     "$count of 30 juz'",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppColors.text,
@@ -42,7 +42,7 @@ class ProgressHeader extends StatelessWidget {
                 ),
                 Text(
                   '$percent%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
                   ),

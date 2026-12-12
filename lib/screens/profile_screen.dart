@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';                          // Import the Flutter Material package for UI components such as Scaffold, AppBar, and Text.
 import 'package:khatmah_tracker/widgets/progress_header.dart';   // Import the ProgressHeader widget from the widgets directory, which is a custom widget that displays the user's progress towards completing 30 juz'.
+import 'package:khatmah_tracker/models/khatmah_entry.dart';
+import 'package:khatmah_tracker/widgets/statistics_card.dart';
 
 class ProfileScreen extends StatelessWidget {   // shows info only, nothing changes → Stateless
-  const ProfileScreen({super.key, this.completedJuz = 0});   // Receives the number of completed juz' from the shell. Defaults to 0 if nothing is passed in
+  const ProfileScreen({super.key, required this.completedJuz, required this.entries, required this.isDarkMode, required this.onThemeChanged});   // Receives the number of completed juz' from the shell. Defaults to 0 if nothing is passed in
   final int completedJuz;                                    // The progress number this screen shows. final = it is only displayed, never changed here (that is why the screen stays Stateless)
+  final List<KhatmahEntry> entries;
+  final bool isDarkMode;
+  final ValueChanged<bool> onThemeChanged;
 
   @override
   Widget build(BuildContext context) {                                              // This line defines the build method, which is called whenever the widget needs to be rendered. It takes a BuildContext parameter, which provides information about the location of this widget in the widget tree                  
@@ -32,12 +37,43 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
               ),                                     
               const SizedBox(height: 8),
               const Text("Version 1.0.0",
-                style: const TextStyle(fontSize: 16, color: Colors.grey),
+                style: TextStyle(fontSize: 16, color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
 
               ProgressHeader(count: completedJuz),         // Show the reusable ProgressHeader widget (made by Ilham) with the real number from the shell,, passing in the number of completed juz'
+              
+              const SizedBox(height: 16),
+              // E3 - Reading Statistics
+              StatisticsCard(
+                entries: entries,
+              ),
+              const SizedBox(height: 16),
+
+              const SizedBox(height: 16),
+              // E9 - DARK MODE TOGGLE
+              Card(
+                child: SwitchListTile(
+                  secondary: const Icon(
+                    Icons.dark_mode_rounded,
+                  ),
+                  title: const Text(
+                    'Dark Mode',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(
+                    isDarkMode
+                    ? 'Dark theme is enabled'
+                    : 'Switch to a darker appearance',
+                  ),
+                  value: isDarkMode,
+                  onChanged: onThemeChanged,
+                ),
+              ),
+              const SizedBox(height: 16),
 
               const Card(child: ListTile(           // Card is a white box with rounded corners and a soft shadow, and ListTiles is a ready-made row layout (leading, title, subtitle, trailing)
                 title: Text("About this app", style: TextStyle(fontWeight: FontWeight.bold)),

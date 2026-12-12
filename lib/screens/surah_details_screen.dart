@@ -88,6 +88,7 @@ class SurahDetailsScreen extends StatelessWidget {
         );
       },
     );
+    if (!context.mounted) return;
 
     if (result == true) {
       if (onDelete != null) {
@@ -144,7 +145,7 @@ class SurahDetailsScreen extends StatelessWidget {
                     width: 65,
                     height: 65,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
+                      color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(18),
                     ),
 
@@ -215,7 +216,7 @@ class SurahDetailsScreen extends StatelessWidget {
             const SizedBox(height: 28),
 
             // READING INFORMATION
-            const Text(
+            Text(
               'Reading Information',
               style: TextStyle(
                 fontSize: 19,
@@ -246,7 +247,7 @@ class SurahDetailsScreen extends StatelessWidget {
             const SizedBox(height: 28),
 
             // NOTES SECTION
-            const Text(
+            Text(
               'Reading Notes',
               style: TextStyle(
                 fontSize: 19,
@@ -273,7 +274,7 @@ class SurahDetailsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
 
-                  const Icon(
+                  Icon(
                     Icons.edit_note_rounded,
                     color: AppColors.secondary,
                     size: 25,
@@ -286,7 +287,7 @@ class SurahDetailsScreen extends StatelessWidget {
                       surah.notes.trim().isEmpty
                           ? 'No reading notes available.'
                           : surah.notes,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         height: 1.6,
                         color: AppColors.text,
@@ -300,7 +301,7 @@ class SurahDetailsScreen extends StatelessWidget {
             const SizedBox(height: 28),
 
             // COMPLETED JUZ
-            const Text(
+            Text(
               'Completed Juz',
               style: TextStyle(
                 fontSize: 19,
@@ -324,7 +325,7 @@ class SurahDetailsScreen extends StatelessWidget {
               ),
 
               child: surah.completedJuzNumbers.isEmpty
-                  ? const Text(
+                  ? Text(
                       'No Juz marked as completed.',
                       style: TextStyle(
                         color: AppColors.muted,
@@ -339,8 +340,8 @@ class SurahDetailsScreen extends StatelessWidget {
                             (juz) => Chip(
                               label: Text('Juz $juz'),
                               backgroundColor:
-                                  AppColors.secondary.withOpacity(0.15),
-                              labelStyle: const TextStyle(
+                                  AppColors.secondary.withValues(alpha: 0.15),
+                              labelStyle: TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -438,7 +439,7 @@ class SurahDetailsScreen extends StatelessWidget {
             width: 45,
             height: 45,
             decoration: BoxDecoration(
-              color: AppColors.secondary.withOpacity(0.15),
+              color: AppColors.secondary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(13),
             ),
 
@@ -457,7 +458,7 @@ class SurahDetailsScreen extends StatelessWidget {
 
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.muted,
                     fontSize: 12,
                   ),

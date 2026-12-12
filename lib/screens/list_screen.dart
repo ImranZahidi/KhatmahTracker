@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-
 import '../models/khatmah_entry.dart';
 import '../widgets/progress_header.dart';
-import '../widgets/surah_card.dart';
-import 'surah_details_screen.dart';
+import '../widgets/juz_card.dart';
 import 'add_edit_screen.dart';
+import 'juz_details_screen.dart';
 
 class ListScreen extends StatefulWidget {
   const ListScreen({
@@ -13,63 +12,172 @@ class ListScreen extends StatefulWidget {
     required this.onChanged,
   });
 
-  final List<KhatmahEntry> entries; // the ONE list, owned by the Shell
-  final void Function(List<KhatmahEntry> newList) onChanged; // tell the Shell
+  final List<KhatmahEntry> entries;
+
+  final void Function(List<KhatmahEntry> newList) onChanged;
 
   @override
   State<ListScreen> createState() => _ListScreenState();
 }
 
 class _ListScreenState extends State<ListScreen> {
-  String _search = ''; // what the user typed in the search box
-  String _status = 'All'; // which chip is selected
-  static const _statuses = ['All', 'Completed', 'In Progress', 'Not Started'];
 
-  // ADD: open the empty form, add what comes back
+  // Search input
+  String _search = '';
+
+  // Selected reading mode
+  String _selectedMode = 'All';
+
+  // Available reading modes
+  static const List<String> _modes = [
+    'All',
+    'Tilawah',
+    'Hifz',
+  ];
+
   Future<void> _add() async {
+
     final newEntry = await Navigator.push<KhatmahEntry>(
       context,
-      MaterialPageRoute(builder: (_) => const AddEditScreen()),
+      MaterialPageRoute(
+        builder: (_) => AddEditScreen(
+          existingEntries: widget.entries,
+        ),
+      ),
     );
-    if (newEntry == null) return; // user pressed back
 
-    final newList = List.of(widget.entries);
-    newList.add(newEntry);
-    widget.onChanged(newList);
+    if (!mounted || newEntry == null) {
+      return;
+    }
+
+    // Create a new list containing the existing records
+    final updatedList = List<KhatmahEntry>.of(
+      widget.entries,
+    );
+
+    // Add the new Juz record
+    updatedList.add(newEntry);
+
+    // Send the updated list to ShellScreen
+    widget.onChanged(updatedList);
   }
 
-  // DELETE: remove this entry, then close the details page
-  void _delete(KhatmahEntry surah) {
-    final newList = widget.entries.where((e) => e.id != surah.id).toList();
-    widget.onChanged(newList);
-    Navigator.pop(context); // back to the list
-  }
+  // EDIT EXISTING JUZ RECORD
+  Future<void> _edit(KhatmahEntry entry) async {
 
-  // EDIT: open the form filled in, swap the old entry for the new one
-  Future<void> _edit(KhatmahEntry surah) async {
     final updated = await Navigator.push<KhatmahEntry>(
       context,
-      MaterialPageRoute(builder: (_) => AddEditScreen(existingEntry: surah)),
+
+      MaterialPageRoute(
+        builder: (_) => AddEditScreen(
+          existingEntry: entry,
+          existingEntries: widget.entries,
+        ),
+      ),
     );
-    if (updated == null) return; // user pressed back
 
-    final newList = widget.entries
-        .map((e) => e.id == updated.id ? updated : e)
+    // User cancelled editing
+    if (!mounted || updated == null) {
+      return;
+    }
+
+    // Replace the old record with the updated record
+    final updatedList = widget.entries
+        .map(
+          (e) => e.id == updated.id ? updated : e,
+        )
         .toList();
-    widget.onChanged(newList);
 
-    if (!mounted) return;
-    Navigator.pop(context); // close the old details page, back to the list
+    // Update ShellScreen and save data
+    widget.onChanged(updatedList);
+
+    // Return to Juz List
+    Navigator.pop(context);
   }
 
-  void _openDetails(KhatmahEntry surah) {
+  // DELETE JUZ RECORD WITH CONFIRMATION
+  Future<void> _confirmDelete(KhatmahEntry entry) async {
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+
+      builder: (dialogContext) {
+
+        return AlertDialog(
+
+          title: const Text('Delete Juz Record?'),
+
+          content: Text(
+            'Are you sure you want to delete Juz ${entry.juz}? '
+            'This action cannot be undone.',
+          ),
+
+          actions: [
+
+            // CANCEL BUTTON
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+
+              child: const Text('Cancel'),
+            ),
+
+            // CONFIRM DELETE BUTTON
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    // Stop if user cancels
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    // Remove the selected Juz
+    final updatedList = widget.entries
+      .where((e) => e.id != entry.id)
+      .toList();
+
+    // Update the application and storage
+    widget.onChanged(updatedList);
+
+    // Close the Details Screen
+    Navigator.pop(context);
+  }
+  
+  // OPEN JUZ DETAILS SCREEN
+  void _openDetails(KhatmahEntry entry) {
+
     Navigator.push(
       context,
+
       MaterialPageRoute(
-        builder: (_) => SurahDetailsScreen(
-          surah: surah,
-          onDelete: () => _delete(surah),
-          onEdit: () => _edit(surah),
+        builder: (_) => JuzDetailsScreen(
+
+          entry: entry,
+
+          // Connect Edit button
+          onEdit: () {
+            _edit(entry);
+          },
+
+          // Connect Delete button
+          onDelete: () {
+            _confirmDelete(entry);
+          },
         ),
       ),
     );
@@ -77,75 +185,186 @@ class _ListScreenState extends State<ListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // count each juz' only once, even if two surahs list the same juz'
-    final List<int> doneJuz = [];
-    for (final s in widget.entries) {
-      for (final j in s.completedJuzNumbers) {
-        if (!doneJuz.contains(j)) {
-          doneJuz.add(j);
-        }
-      }
-    }
 
-    // keep only the surahs that match the chip AND the search text
-    final shown = widget.entries
-        .where((s) => _status == 'All' || s.status == _status)
-        .where((s) =>
-            s.surahName.toLowerCase().contains(_search.toLowerCase()) ||
-            s.notes.toLowerCase().contains(_search.toLowerCase()))
+    // Get valid Juz records only
+    final juzEntries = widget.entries
+        .where(
+          (entry) =>
+              entry.isJuzRecord &&
+              entry.juz >= 1 &&
+              entry.juz <= 30,
+        )
         .toList();
 
+    // Sort newest completion date first
+    juzEntries.sort(
+      (a, b) => b.completedOn.compareTo(a.completedOn),
+    );
+
+    // Count unique completed Juz
+    final completedJuzCount = juzEntries
+        .map((entry) => entry.juz)
+        .toSet()
+        .length;
+
+    // Search and mode filtering
+    final query = _search.trim().toLowerCase();
+
+    final shownEntries = juzEntries.where((entry) {
+
+      // Check selected mode
+      final matchesMode =
+          _selectedMode == 'All' ||
+          entry.mode.toLowerCase() ==
+              _selectedMode.toLowerCase();
+
+      // Search across all relevant fields
+      final searchableText = [
+        'juz ${entry.juz}',
+        entry.juz.toString(),
+        entry.surah,
+        entry.completedOn,
+        entry.mode,
+        entry.note,
+      ].join(' ').toLowerCase();
+
+      final matchesSearch =
+          searchableText.contains(query);
+
+      return matchesMode && matchesSearch;
+
+    }).toList();
+
     return Scaffold(
+
+      // APP BAR
       appBar: AppBar(
         title: const Text('Khatmah Tracker'),
+
         actions: [
           IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: 'Add reading',
+            icon: const Icon(Icons.add_rounded),
+            tooltip: 'Add Juz',
             onPressed: _add,
           ),
         ],
       ),
+
       body: Column(
         children: [
-          ProgressHeader(count: doneJuz.length),
+
+          // PROGRESS HEADER
+          ProgressHeader(
+            count: completedJuzCount,
+          ),
+
+          // SEARCH BAR
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+            ),
+
             child: TextField(
               decoration: const InputDecoration(
-                hintText: 'Search surah or notes',
+                hintText: 'Search Juz, Surah or notes',
                 prefixIcon: Icon(Icons.search),
               ),
-              onChanged: (v) => setState(() => _search = v),
+
+              onChanged: (value) {
+                setState(() {
+                  _search = value;
+                });
+              },
             ),
           ),
+
+          const SizedBox(height: 10),
+
+          // READING MODE FILTER CHIPS
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+            ),
+
             child: Row(
-              children: _statuses
-                  .map((st) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: FilterChip(
-                          label: Text(st),
-                          selected: _status == st,
-                          onSelected: (_) => setState(() => _status = st),
-                        ),
-                      ))
-                  .toList(),
+              children: _modes.map((mode) {
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                  ),
+
+                  child: FilterChip(
+                    label: Text(mode),
+
+                    selected: _selectedMode == mode,
+
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedMode = mode;
+                      });
+                    },
+                  ),
+                );
+
+              }).toList(),
             ),
           ),
+
+          const SizedBox(height: 8),
+
+          // JUZ LIST
           Expanded(
-            child: shown.isEmpty
-                ? const Center(child: Text('No surah found'))
+            child: shownEntries.isEmpty
+
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+
+                        Icon(
+                          Icons.menu_book_rounded,
+                          size: 55,
+                          color: Colors.grey.shade400,
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        Text(
+                          juzEntries.isEmpty
+                              ? 'No completed Juz yet'
+                              : 'No matching Juz found',
+
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                    itemCount: shown.length,
+                    padding: const EdgeInsets.fromLTRB(
+                      16,
+                      6,
+                      16,
+                      16,
+                    ),
+
+                    itemCount: shownEntries.length,
+
                     itemBuilder: (context, index) {
-                      final surah = shown[index];
-                      return SurahCard(
-                        surah: surah,
-                        onTap: () => _openDetails(surah),
+
+                      final entry = shownEntries[index];
+
+                      return GestureDetector(
+                        onTap: () => _openDetails(entry),
+                        child: JuzCard(
+                          entry: entry,
+                        ),
                       );
                     },
                   ),
