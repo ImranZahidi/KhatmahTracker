@@ -12,11 +12,6 @@ const List<KhatmahEntry> sampleJuzEntries = [
     completedOn: '2026-11-25',
     mode: 'Tilawah',
     note: 'after Subuh',
-
-    // Temporary compatibility values
-    surahName: 'Juz 1',
-    surahNumber: 1,
-    status: 'Completed',
   ),
 
   // JUZ 2
@@ -27,10 +22,6 @@ const List<KhatmahEntry> sampleJuzEntries = [
     surah: 'Al-Baqarah 142–252',
     completedOn: '2026-11-28',
     mode: 'Tilawah',
-
-    surahName: 'Juz 2',
-    surahNumber: 2,
-    status: 'Completed',
   ),
 
   // JUZ 3
@@ -42,10 +33,6 @@ const List<KhatmahEntry> sampleJuzEntries = [
     completedOn: '2026-12-02',
     mode: 'Tilawah',
     note: 'hardest so far',
-
-    surahName: 'Juz 3',
-    surahNumber: 3,
-    status: 'Completed',
   ),
 
   // JUZ 4
@@ -56,10 +43,6 @@ const List<KhatmahEntry> sampleJuzEntries = [
     surah: "Ali 'Imran 93 → An-Nisa 23",
     completedOn: '2026-12-05',
     mode: 'Tilawah',
-
-    surahName: 'Juz 4',
-    surahNumber: 4,
-    status: 'Completed',
   ),
 
   // JUZ 5
@@ -71,9 +54,5 @@ const List<KhatmahEntry> sampleJuzEntries = [
     completedOn: '2026-12-08',
     mode: 'Hifz',
     note: 'with mushaf',
-
-    surahName: 'Juz 5',
-    surahNumber: 5,
-    status: 'Completed',
   ),
 ];
