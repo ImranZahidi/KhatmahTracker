@@ -1,15 +1,15 @@
-# Khatmah Tracker (Topic 20)
+# Khatmah Tracker
 
-This is an app designed using Flutter used for recording Quran reading and tracking progress towards completing all **30 juz'**.
+This is an app built with Flutter for recording Quran reading and tracking progress towards completing all **30 juz'**.
 
-> CSCI 4311 - Mobile Application Development (Section 2) 
+> CSCI 4311 – Mobile Application Development (Section 2) · **Topic 20: Khatmah Tracker**
 
 ---
 
 ## Table of Contents
 
 1. [How to run](#how-to-run)
-2. [App Features](#features)
+2. [App features](#app-features)
 3. [Screens](#screens)
 4. [Project structure](#project-structure)
 5. [Team and contribution](#team-and-contribution)
@@ -18,10 +18,10 @@ This is an app designed using Flutter used for recording Quran reading and track
 
 ## How to run
 
-**Requirements:** Flutter 3.47.6 (stable), Dart 3.13.5, an Android emulator or phone.
+**Requirements:** Flutter 3.47.6 (stable), Dart 3.13.5, and an Android emulator or phone.
 
 ```
-git clone [THE REPO LINK]
+git clone https://github.com/ImranZahidi/KhatmahTracker.git
 cd KhatmahTracker
 flutter pub get
 flutter run
@@ -29,35 +29,35 @@ flutter run
 
 ---
 
-## Features
+## App features
 
 ### Core spec (all 7 required)
 
-- [x] **4 screens + navigation** — Surah List, Surah Details, Add/Edit, Profile (bottom navigation shell)
-- [ ] **Model class with 5+ fields** — `KhatmahEntry`
-- [ ] **Full CRUD** — add, view, edit, delete (with an "Are you sure?" dialog)
-- [ ] **Data survives a restart** — saved with `shared_preferences`
-- [ ] **Search / filter** — search bar + status filter chips
-- [ ] **Form validation** — at least 2 rules: [RULE 1], [RULE 2]
-- [ ] **Custom widget reused in 2 places** — `ProgressHeader` on the Surah List and Profile screens
+- [x] **4 screens + navigation** — Juz List, Juz Details, Add/Edit and Profile, connected by a bottom navigation shell and `Navigator`
+- [x] **Model class with 5+ fields** — `KhatmahEntry` (juz, surah range, completion date, reading mode, notes)
+- [x] **Full CRUD** — add, view, edit and delete juz' records (delete asks "Are you sure?" first)
+- [x] **Data survives a restart** — the list is loaded and saved with `shared_preferences` (`EntryStorage`)
+- [x] **Search / filter** — search bar filters as you type (by juz' number, surah range, date, mode or notes); filter chips: All / Tilawah / Hifz
+- [x] **Form validation** — juz' number must be 1–30; no duplicate juz'; surah range required; reading mode required; completion date required (and cannot be in the future)
+- [x] **Custom widget reused in 2 places** — `ProgressHeader` on the Juz List and Profile screens
 
 ### Special twist
 
-- [ ] **Progress towards 30 juz'** — "X of 30 juz'" counts unique completed juz' numbers, worked out from the list (never stored)
+- [x] **Progress towards 30 juz'** — "X of 30 juz'" counts the unique completed juz' numbers, worked out from the list (never stored)
 
 ### Extensions (members − 1 = 3)
 
-- [ ] **E3** Statistics card
-- [ ] **E8** Status badge on each surah card
-- [ ] **E?** [THIRD EXTENSION]
+- [x] **E3** Statistics card — "Reading Statistics" on the Profile screen: completed juz', remaining juz', and how many records are Tilawah and Hifz
+- [x] **E7** Empty state — friendly icon and message when there are no records ("No completed Juz yet") or no search results ("No matching Juz found")
+- [x] **E9** Dark mode toggle (on the Profile screen)
 
 ---
 
 ## Screens
 
-| Surah List | Surah Details | Add / Edit | Profile |
-|---|---|---|---|
-| ![Surah List](screenshots/list.png) | ![Surah Details](screenshots/details.png) | ![Add Edit](screenshots/add_edit.png) | ![Profile](screenshots/profile.png) |
+| Juz List | Juz Details | Add / Edit | Profile | Profile (dark mode) |
+|---|---|---|---|---|
+| ![Juz List](screenshots/list.png) | ![Juz Details](screenshots/details.png) | ![Add Edit](screenshots/add_edit.png) | ![Profile](screenshots/profile.png) | ![Profile in dark mode](screenshots/profile_dark.png) |
 
 ---
 
@@ -66,14 +66,14 @@ flutter run
 ```
 lib/
   main.dart                  starts the app
-  app.dart                   sets up the app (MaterialApp): name, theme and first screen
-  shell_screen.dart          bottom navigation, holds the shared list of entries
+  app.dart                   sets up the app (MaterialApp): name, theme, dark mode and first screen
+  shell_screen.dart          bottom navigation; holds, loads and saves the shared list of entries
   data/                      sample data
   models/                    KhatmahEntry
   screens/                   the 4 screens
   services/                  saving and loading (shared_preferences)
-  theme/                     colours and theme
-  widgets/                   ProgressHeader, SurahCard
+  theme/                     colours and light/dark theme
+  widgets/                   ProgressHeader, JuzCard
 ```
 
 ---
@@ -82,9 +82,9 @@ lib/
 
 | Member | Matric | Built |
 |---|---|---|
-| Muhammad Imran Zahidi | 2318165 | [WHAT IMRAN BUILT] |
-| Muhammad Ilham | 2316961 | [WHAT ILHAM BUILT] |
-| Muhammad Aiman | 2312215 | [WHAT AIMAN BUILT] |
-| Muhammad Ikhwan bin Mat Suhairi | 2317327 | Profile screen, bottom navigation shell, shared data in the shell, integration, testing, README |
+| Muhammad Imran Zahidi bin Mohd Khalil | 2318165 | `KhatmahEntry` model, sample data, app theme and colours, app setup (`app.dart`), Juz Details screen, `JuzCard` widget, Reading Statistics card (E3), dark mode toggle (E9) |
+| Muhammad Ilham bin Mohd Hisham | 2316961 | Juz List screen (search, mode filter chips, empty state), `ProgressHeader` widget |
+| Muhammad Aiman bin Abdul Raza | 2312215 | Add/Edit form screen, local storage (`EntryStorage`, `shared_preferences`) |
+| Muhammad Ikhwan bin Mat Suhairi | 2317327 | Profile screen, bottom navigation shell, shared data in the shell, app integration, testing, README |
 
 ---

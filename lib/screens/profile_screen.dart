@@ -89,7 +89,7 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
                         radius: 12,
                         child: Text("1", style: TextStyle(fontSize: 12)),
                       ),
-                      title: Text("Find a surah in the Surah List"),
+                      title: Text("Find a surah in the Juz List"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
