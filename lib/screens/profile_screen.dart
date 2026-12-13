@@ -121,21 +121,21 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
                       leading: CircleAvatar(
                         child: Text("IZ", style: TextStyle(fontSize: 12)),
                       ),
-                      title: Text("Muhammad Imran Zahidi"),
+                      title: Text("Muhammad Imran Zahidi bin Mohd Khalil"),
                       subtitle: Text("2318165\nCreated model, theme, Juz Details, Juz Card, statistics & dark mode"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
                         child: Text("IH", style: TextStyle(fontSize: 12)),
                       ),
-                      title: Text("Muhammad Ilham"),
+                      title: Text("Muhammad Ilham bin Mohd Hisham"),
                       subtitle: Text("2316961\nCreated Juz List, search, filters & progress header"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
                         child: Text("MA", style: TextStyle(fontSize: 12)),
                       ),
-                      title: Text("Muhammad Aiman"),
+                      title: Text("Muhammad Aiman bin Abdul Raza"),
                       subtitle: Text("2312215\nCreated Add/Edit, CRUD & storage"),
                     ),
                     ListTile(
