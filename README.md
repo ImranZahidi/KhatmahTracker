@@ -37,8 +37,8 @@ flutter run
 - [x] **Model class with 5+ fields** — `KhatmahEntry` (juz, surah range, completion date, reading mode, notes)
 - [x] **Full CRUD** — add, view, edit and delete juz' records (delete asks "Are you sure?" first)
 - [x] **Data survives a restart** — the list is loaded and saved with `shared_preferences` (`EntryStorage`)
-- [x] **Search / filter** — search bar filters as you type (by juz' number, surah range, date, mode or notes); filter chips: All / Tilawah / Hifz
-- [x] **Form validation** — juz' number must be 1–30; no duplicate juz'; surah range required; reading mode required; completion date required (and cannot be in the future)
+- [x] **Search / filter** — search bar filters as you type (by juz' number, surah range, date, mode or notes), filter chips: All / Tilawah / Hifz
+- [x] **Form validation** — juz' number must be 1–30, no duplicate juz' number, surah range required, reading mode required, completion date required (and cannot be in the future)
 - [x] **Custom widget reused in 2 places** — `ProgressHeader` on the Juz List and Profile screens
 
 ### Special twist
@@ -65,15 +65,27 @@ flutter run
 
 ```
 lib/
-  main.dart                  starts the app
-  app.dart                   sets up the app (MaterialApp): name, theme, dark mode and first screen
-  shell_screen.dart          bottom navigation; holds, loads and saves the shared list of entries
-  data/                      sample data
-  models/                    KhatmahEntry
-  screens/                   the 4 screens
-  services/                  saving and loading (shared_preferences)
-  theme/                     colours and light/dark theme
-  widgets/                   ProgressHeader, JuzCard
+  main.dart                      starts the app
+  app.dart                       sets up the app (MaterialApp): name, theme, dark mode and first screen
+  shell_screen.dart              bottom navigation: holds, loads and saves the shared list of entries
+  data/
+    sample_juz_entries.dart      sample records shown the first time the app opens
+  models/
+    khatmah_entry.dart           KhatmahEntry model (one juz' record) with toJson / fromJson
+  screens/
+    list_screen.dart             Juz List: progress, search, mode filter chips, empty state
+    juz_details_screen.dart      Juz Details: one record, with Edit and Delete
+    add_edit_screen.dart         Add/Edit form with validation
+    profile_screen.dart          Profile: progress, reading statistics, dark mode, team
+  services/
+    entry_storage.dart           saves and loads the records with shared_preferences
+  theme/
+    app_colors.dart              the app's colours
+    app_theme.dart               light and dark themes
+  widgets/
+    progress_header.dart         "X of 30 juz'" progress bar (reused on 2 screens)
+    juz_card.dart                one juz' record in the list
+    statistics_card.dart         Reading Statistics card (E3)
 ```
 
 ---

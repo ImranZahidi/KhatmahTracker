@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';                          // Import the Flutter Material package for UI components such as Scaffold, AppBar, and Text.
 import 'package:khatmah_tracker/widgets/progress_header.dart';   // Import the ProgressHeader widget from the widgets directory, which is a custom widget that displays the user's progress towards completing 30 juz'.
-import 'package:khatmah_tracker/models/khatmah_entry.dart';
-import 'package:khatmah_tracker/widgets/statistics_card.dart';
+import 'package:khatmah_tracker/models/khatmah_entry.dart';      // The KhatmahEntry model, so this screen knows what one record is (needed for the entries list)
+import 'package:khatmah_tracker/widgets/statistics_card.dart';   // The StatisticsCard widget (E3), which shows the reading statistics
 
 class ProfileScreen extends StatelessWidget {   // shows info only, nothing changes → Stateless
-  const ProfileScreen({super.key, required this.completedJuz, required this.entries, required this.isDarkMode, required this.onThemeChanged});   // Receives the number of completed juz' from the shell. Defaults to 0 if nothing is passed in
+  const ProfileScreen({super.key, required this.completedJuz, required this.entries, required this.isDarkMode, required this.onThemeChanged});   // The shell must pass in the juz' count, the list of records, the dark-mode setting and the function that changes it
   final int completedJuz;                                    // The progress number this screen shows. final = it is only displayed, never changed here (that is why the screen stays Stateless)
-  final List<KhatmahEntry> entries;
-  final bool isDarkMode;
-  final ValueChanged<bool> onThemeChanged;
+  final List<KhatmahEntry> entries;                          // All the reading records from the shell, given to the statistics card to count Tilawah and Hifz
+  final bool isDarkMode;                                     // Whether dark mode is on, so the switch shows the right position
+  final ValueChanged<bool> onThemeChanged;                   // A function from app.dart. Calling it with true/false switches the whole app's theme
 
   @override
   Widget build(BuildContext context) {                                              // This line defines the build method, which is called whenever the widget needs to be rendered. It takes a BuildContext parameter, which provides information about the location of this widget in the widget tree                  
@@ -42,20 +42,18 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
               ),
               const SizedBox(height: 24),
 
-              ProgressHeader(count: completedJuz),         // Show the reusable ProgressHeader widget (made by Ilham) with the real number from the shell,, passing in the number of completed juz'
+              ProgressHeader(count: completedJuz),         // Show the reusable ProgressHeader widget (made by Ilham) with the real number from the shell, passing in the number of completed juz'
               
               const SizedBox(height: 16),
               // E3 - Reading Statistics
-              StatisticsCard(
-                entries: entries,
+              StatisticsCard(                           // Show the Reading Statistics card
+                entries: entries,                       // Give it the list of records so it can count completed, remaining, Tilawah and Hifz
               ),
-              const SizedBox(height: 16),
-
               const SizedBox(height: 16),
               // E9 - DARK MODE TOGGLE
               Card(
-                child: SwitchListTile(
-                  secondary: const Icon(
+                child: SwitchListTile(                  // A ready-made row with a switch on the right 
+                  secondary: const Icon(                // secondary = the icon on the left side of the row
                     Icons.dark_mode_rounded,
                   ),
                   title: const Text(
@@ -70,7 +68,7 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
                     : 'Switch to a darker appearance',
                   ),
                   value: isDarkMode,
-                  onChanged: onThemeChanged,
+                  onChanged: onThemeChanged,          // Flipping the switch calls app.dart's function, which changes the theme for the whole app
                 ),
               ),
               const SizedBox(height: 16),
@@ -83,13 +81,16 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
               const Card(
                 child: Column(                                          // Column arranges the three steps vertically inside the card
                   crossAxisAlignment: CrossAxisAlignment.stretch,       // Stretch each step to fill the full width of the card
-                  children: [                                           // since there will be many steps (many widgets), children is used instead of child
+                  children: [      
+                    ListTile(
+                      title: Text("How to use", style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),                                     // since there will be many steps (many widgets), children is used instead of child
                     ListTile(
                       leading: CircleAvatar(
                         radius: 12,
                         child: Text("1", style: TextStyle(fontSize: 12)),
                       ),
-                      title: Text("Find a surah in the Juz List"),
+                      title: Text("Find a juz' in the Juz List"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
@@ -108,7 +109,7 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
                   ],
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               const Card(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,28 +119,28 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
                     ),
                     ListTile(
                       leading: CircleAvatar(
-                        child: Text(":)", style: TextStyle(fontSize: 12)),
+                        child: Text("IZ", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Imran Zahidi"),
-                      subtitle: Text("2318165\nCreated Library, search & filters"),
+                      subtitle: Text("2318165\nCreated model, theme, Juz Details, Juz Card, statistics & dark mode"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
-                        child: Text(":)", style: TextStyle(fontSize: 12)),
+                        child: Text("IH", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Ilham"),
-                      subtitle: Text("2316961\nCreated Surah Details & Surah Card"),
+                      subtitle: Text("2316961\nCreated Juz List, search, filters & progress header"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
-                        child: Text(":)", style: TextStyle(fontSize: 12)),
+                        child: Text("MA", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Aiman"),
                       subtitle: Text("2312215\nCreated Add/Edit, CRUD & storage"),
                     ),
                     ListTile(
                       leading: CircleAvatar(
-                        child: Text(":)", style: TextStyle(fontSize: 12)),
+                        child: Text("IK", style: TextStyle(fontSize: 12)),
                       ),
                       title: Text("Muhammad Ikhwan bin Mat Suhairi"),
                       subtitle: Text("2317327\nCreated Profile, integration & README"),
