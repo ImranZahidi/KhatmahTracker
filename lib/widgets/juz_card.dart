@@ -120,18 +120,18 @@ class JuzCard extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.completed.withValues(
+                    color: AppColors.success.withValues(
                       alpha: 0.12,
                     ),
                     borderRadius: BorderRadius.circular(20),
                   ),
 
-                  child: const Text(
+                  child: Text(
                     'Completed',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.completed,
+                      color: AppColors.success,
                     ),
                   ),
                 ),

@@ -44,6 +44,15 @@ class AppColors {
   static Color get border =>
       isDarkMode ? darkBorder : lightBorder;
 
+  // Text and icons that sit ON the primary colour
+  // (white on dark green in light mode, dark green on mint in dark mode)
+  static Color get onPrimary =>
+      isDarkMode ? const Color(0xFF0F2A1E) : Colors.white;
+
+  // "Completed" badge colour, brighter in dark mode so it can be read
+  static Color get success =>
+      isDarkMode ? const Color(0xFF6FCF97) : completed;
+
   // OTHER COLOURS
   static const Color accent = Color(0xFFD7B978);
 

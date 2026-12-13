@@ -76,7 +76,7 @@ class JuzDetailsScreen extends StatelessWidget {
                     height: 70,
 
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(
+                      color: AppColors.onPrimary.withValues(
                         alpha: 0.15,
                       ),
                       borderRadius: BorderRadius.circular(20),
@@ -86,8 +86,8 @@ class JuzDetailsScreen extends StatelessWidget {
                       child: Text(
                         entry.juz.toString().padLeft(2, '0'),
 
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.onPrimary,
                           fontSize: 25,
                           fontWeight: FontWeight.bold,
                         ),
@@ -100,8 +100,8 @@ class JuzDetailsScreen extends StatelessWidget {
                   Text(
                     'Juz ${entry.juz}',
 
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.onPrimary,
                       fontSize: 25,
                       fontWeight: FontWeight.bold,
                     ),
@@ -109,11 +109,11 @@ class JuzDetailsScreen extends StatelessWidget {
 
                   const SizedBox(height: 8),
 
-                  const Text(
+                  Text(
                     'Quran Reading Record',
 
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: AppColors.onPrimary.withValues(alpha: 0.7),
                       fontSize: 13,
                     ),
                   ),
@@ -310,7 +310,7 @@ class JuzDetailsScreen extends StatelessWidget {
                 label: const Text('Back to Juz List'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(
                     vertical: 16,
                   ),

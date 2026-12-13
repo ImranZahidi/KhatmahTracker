@@ -544,7 +544,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onPrimary,
 
                     padding: const EdgeInsets.symmetric(
                       vertical: 16,

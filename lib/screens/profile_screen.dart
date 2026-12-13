@@ -17,7 +17,7 @@ class ProfileScreen extends StatelessWidget {   // shows info only, nothing chan
         title: const Text('Profile'),                                                   // This is the title of the AppBar, which is a Text widget that displays the string
         bottom: PreferredSize(                                                          // this means that the bottom area of the AppBar will have a preferred size, which is set to a height of 1 pixel. This is done to add a thin divider line below the AppBar.
           preferredSize: const Size.fromHeight(1),                                      // This line sets the preferred size of the bottom area of the AppBar to a height of 1 pixel(very small)
-          child: Divider(height: 1, thickness: 0.3, color: Colors.black)         // This line adds a Divider widget to the bottom area of the AppBar, which is a horizontal line that separates the AppBar from the body of the screen
+          child: Divider(height: 1, thickness: 0.3, color: isDarkMode ? Colors.grey : Colors.black)         // This line adds a Divider widget to the bottom area of the AppBar, which is a horizontal line that separates the AppBar from the body of the screen
         ),
       ),
       body: SingleChildScrollView(                             // SingleChildScrollView widget allows the content of the body to be scrollable if it exceeds the available space on the screen
