@@ -4,6 +4,8 @@ This is an app built with Flutter for recording Quran reading and tracking progr
 
 > CSCI 4311 – Mobile Application Development (Section 2) · **Topic 20: Khatmah Tracker**
 
+Youtube link - https://www.youtube.com/watch?v=bU8sD18t5l8
+
 ---
 
 ## Table of Contents
